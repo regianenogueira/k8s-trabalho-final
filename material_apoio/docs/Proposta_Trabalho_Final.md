@@ -1,57 +1,12 @@
-<!--
-ESQUELETO DO DOCUMENTO FINAL (vira o PDF da entrega)
-Gerado a partir de: roteiro-trabalho-final.md/html, Biblioteca_Referencias.md, e o organograma
-"Dia 0,1,2: obrigatório vs. escolha".
-
-Como usar este arquivo:
-- Cada seção "## Tema" segue o MESMO padrão (ver legenda abaixo) - não varie a ordem dos campos.
-- Texto marcado "_(preencher)_" é o que falta escrever de verdade - é o trabalho da dupla.
-- Texto marcado "_(rascunho - ver roteiro)_" veio do roteiro como ponto de partida - validem
-  contra a referência antes de aceitar, ajustem para as próprias palavras.
-- Os números [n] nas referências batem com a lista final em "Referências".
-- Quando estiver pronto, exportem este .md para PDF (Google Docs/Word: colar, formatar, baixar
-  como PDF) ou usem um conversor md->pdf. A capa precisa do link do vídeo preenchido.
-- Cada subcapítulo de tema tem uma marcação `*(responsável: Pessoa A/B)*` logo abaixo do título -
-  isso é só controle interno da dupla (quem escreve o quê). **Apagar essas marcações antes de
-  exportar o PDF final** - o professor não precisa ver quem escreveu cada parte.
-  Divisão: Pessoa A = Rede, Armazenamento, Manutenibilidade. Pessoa B = Disponibilidade,
-  Permissões, Implantação (+ toda a logística: capa, arquitetura, matriz, referências, PDF, vídeo).
--->
-
-# PÁGINA DE TEMA - MOLDE PADRÃO (não entra no PDF, é só a legenda)
-
-Cada um dos 18 temas (6 temas × 3 fases) segue esta estrutura fixa:
-
-```
-## <Nome do Tema>
-
-**Conceito**
-_(preencher: o que é, em 2-4 frases, com as próprias palavras)_
-
-**Opções e trade-offs** _(só quando há decisão real - ver organograma)_
-| Opção | Prós | Contras |
-|---|---|---|
-| ... | ... | ... |
-
-**Vale para**: on-premises / cloud / ambos
-
-**Exemplo no Guess Game**
-_(preencher: como essa prática apareceria no laboratório da Atividade 2)_
-
-**Referências**: [n], [m]
-```
-
----
-
 # CAPA
 
 **Boas Práticas de Kubernetes para Ambientes Multi-Produto: Design, Instalação e Manutenção (Dia 0, 1 e 2)**
 
 Disciplina: K8s - Unidade II
-Integrantes: Pessoa A (_preencher nome_), Pessoa B (_preencher nome_)
-Data: _(preencher - data de entrega, meta 23/12/2026)_
+Integrantes: Regiane Lopes, Mateus Silva
+Data: 23/12/2026
 
-**Vídeo da apresentação (15 min): _(colar o link aqui, bem visível, antes de exportar o PDF)_**
+**Vídeo da apresentação (15 min):** <https://1drv.ms/v/c/9a29b52b51679c35/IQCsjoBtMhD3Tb01JVOwMOifAfscM7Xkf0Bi1Hhm9Mhl5F0?e=1fkgil>
 
 ---
 
@@ -61,16 +16,33 @@ Data: _(preencher - data de entrega, meta 23/12/2026)_
 2. Arquitetura de Referência
 3. Matriz Resumo
 4. Dia 0 — Design
-   - 4.1 Rede · 4.2 Armazenamento · 4.3 Disponibilidade · 4.4 Permissões · 4.5 Implantação · 4.6 Manutenibilidade
-   - 4.7 Tomada de Decisões — Dia 0
+    - 4.1 Rede
+    - 4.2 Armazenamento
+    - 4.3 Disponibilidade
+    - 4.4 Permissões
+    - 4.5 Implantação
+    - 4.6 Manutenibilidade
+    - 4.7 Tomada de Decisões
 5. Dia 1 — Instalação
-   - 5.1 a 5.6 (os 6 temas) · 5.7 Tomada de Decisões — Dia 1
+    - 5.1 Rede
+    - 5.2 Armazenamento
+    - 5.3 Disponibilidade
+    - 5.4 Permissões
+    - 5.5 Implantação
+    - 5.6 Manutenibilidade
+    - 5.7 Tomada de Decisões
 6. Dia 2 — Manutenção
-   - 6.1 a 6.6 (os 6 temas, com destaque pro plano de atualização) · 6.7 Tomada de Decisões — Dia 2
+    - 6.1 Rede
+    - 6.2 Armazenamento
+    - 6.3 Disponibilidade
+    - 6.4 Permissões
+    - 6.5 Implantação
+    - 6.6 Manutenibilidade
+    - 6.7 Tomada de Decisões
 7. Exemplo: Guess Game
 8. Conclusão
 9. Referências
-10. Organograma Final (Dia 0 → 1 → 2, decisões e caminhos)
+10. Organograma Final
 
 ---
 
@@ -120,10 +92,9 @@ quantidade de réplicas e folga de capacidade.
 
 # 2. Arquitetura de Referência
 
-_(inserir aqui a imagem do desenho do Passo 2 do roteiro, se houver uma; o texto abaixo descreve
-a mesma arquitetura e pode acompanhar a imagem ou substituí-la)_
+![Arquitetura de referência: o Guess Game na plataforma proposta](img/arquitetura.png)
 
-Na entrada, o tráfego externo passa por um Ingress Controller ou Gateway API (Dia 0/Rede),
+Na entrada, o tráfego externo passa pela Gateway API (Dia 0/Rede),
 que direciona cada requisição para o Service correto - um por produto. O control plane roda em
 3 nós (quórum ímpar do etcd) para tolerar a perda de um nó sem indisponibilidade; em nuvem essa
 camada costuma já vir gerenciada pelo provedor. Os workers ficam espalhados em pelo menos 2 ou 3
@@ -137,7 +108,7 @@ todos os produtos ao mesmo tempo, enquanto um erro num produto fica contido ao s
 
 O ciclo de atualização (detalhado na seção 6.6) percorre essa mesma arquitetura de fora para
 dentro: primeiro o control plane, depois os workers (um de cada vez, com `cordon`/`drain`),
-depois os addons compartilhados (CNI, CSI, ingress), e só então as aplicações de cada produto -
+depois os addons compartilhados (CNI, CSI, Gateway), e só então as aplicações de cada produto -
 cada camada só avança depois que a anterior foi validada.
 
 ---
@@ -146,7 +117,7 @@ cada camada só avança depois que a anterior foi validada.
 
 | Tema | Dia 0 (design) | Dia 1 (instalação) | Dia 2 (manutenção) |
 |---|---|---|---|
-| Rede | CIDRs, CNI, entrada | Ingress/NetworkPolicy | DNS, certificados, CNI |
+| Rede | CIDRs, CNI, entrada | Gateway/NetworkPolicy | DNS, certificados, CNI |
 | Armazenamento | RPO/RTO, banco, CSI | StorageClass, accessMode | restore testado, capacidade |
 | Disponibilidade | SLO, HA, taints | réplicas, probes, escala | testes de falha, revisão SLO |
 | Permissões | identidade, segredos | RBAC, admissão | auditoria, rotação |
@@ -158,8 +129,6 @@ cada camada só avança depois que a anterior foi validada.
 # 4. Dia 0 — Design
 
 ## 4.1 Rede
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Como o tráfego entra e quem pode falar com quem?
 > **Recomendação:** Gateway API na entrada e Calico com NetworkPolicy, porque isolam os produtos e permitem canary.
 
@@ -179,11 +148,11 @@ os produtos da plataforma.
 | CNI | Calico | maduro, NetworkPolicy forte | sem eBPF nativo |
 | CNI | Cilium | eBPF, observabilidade L3-L7 | curva de aprendizado maior |
 | Entrada | Ingress | simples, maduro | só HTTP/HTTPS, annotations não-portáveis |
-| Entrada | Gateway API | multi-protocolo, portátil, GA desde 1.28 [2] | exige instalar CRDs próprias; `TCPRoute` e `UDPRoute` ainda experimentais |
+| Entrada | Gateway API | multi-protocolo, portátil, GA desde a versão 1.0 do projeto (2023) [2] | exige instalar CRDs próprias; `TCPRoute` e `UDPRoute` ainda experimentais |
 
 **Escolha da dupla**: Calico para o CNI - maduro e com NetworkPolicy forte, suficiente para o
 modelo default-deny adotado no Dia 1 (seção 5.1), sem a curva de aprendizado extra do eBPF do
-Cilium neste momento. Gateway API para a entrada, com o NGINX Gateway Fabric como implementação [32] -
+Cilium neste momento. Gateway API para a entrada, com o NGINX Gateway Fabric como implementação [29] -
 substitui o NGINX único de hoje por uma camada padronizada entre fornecedores, que já habilita o
 canary usado no Dia 2. Hoje o ganho multi-protocolo vale para HTTP, HTTPS, TLS e gRPC; `TCPRoute`
 e `UDPRoute` ainda são experimentais.
@@ -197,11 +166,9 @@ e `UDPRoute` ainda são experimentais.
 | Duas redes Docker (`frontend-net`, `backend-net`) | CIDRs de pods e services planejados; CNI Calico com NetworkPolicy |
 | Um NGINX único faz proxy e balanceamento; só a porta 8080 é publicada | Gateway API compartilhada; Services distribuem o tráfego entre os Pods |
 
-**Referências**: [1], [2], [32]
+**Referências**: [1], [2], [29]
 
 ## 4.2 Armazenamento
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Quanto dado se pode perder e onde o banco roda?
 > **Recomendação:** Define-se RPO/RTO primeiro; operador com Longhorn on-prem e banco gerenciado em cloud.
 
@@ -211,6 +178,8 @@ perda é aceitável (RPO) e quanto tempo de indisponibilidade para restaurar (RT
 dessas duas respostas faz sentido escolher onde o banco roda e qual driver replica os dados. Isso
 substitui o volume local único que o Postgres usa hoje no Compose, sem backup e sem replicação,
 onde um upgrade major só funciona via dump e restore manual.
+Como ponto de partida, adotamos RPO de 15 minutos e RTO de 1 hora, ajustáveis conforme a
+criticidade de cada produto.
 
 **Opções e trade-offs**
 | Decisão | Opção | Prós | Contras |
@@ -236,8 +205,6 @@ vendor lock-in).
 **Referências**: [3], [4]
 
 ## 4.3 Disponibilidade
-*(responsável: Pessoa B)*
-
 > **Pergunta:** O que continua no ar se um nó ou uma zona cair?
 > **Recomendação:** Três nós de control plane, workers em 2 ou 3 zonas e folga de um nó, para cumprir o SLO.
 
@@ -263,8 +230,6 @@ costuma já vir gerenciado, mas os workers ainda precisam ser espalhados por zon
 **Referências**: [5], [14], [17]
 
 ## 4.4 Permissões
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Quem acessa o cluster e onde ficam os segredos?
 > **Recomendação:** SSO, um namespace por produto e segredos num cofre, para revogar e rotacionar em um só lugar.
 
@@ -304,8 +269,6 @@ proteção, e base64 em Secret é codificação, não criptografia.
 **Referências**: [7], [13], [19]
 
 ## 4.5 Implantação
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Como criar o cluster e empacotar os produtos do mesmo jeito?
 > **Recomendação:** Cluster como código e Helm, porque o ambiente fica repetível e auditável.
 
@@ -324,9 +287,8 @@ dev, homologação e produção claramente separados, para permitir auditoria e 
 | Provisionamento | kubeadm/Kubespray (on-prem) | controle total da infraestrutura | mais trabalho manual de manter |
 | Provisionamento | Terraform + serviço gerenciado (cloud) | cluster pronto rapidamente | vendor lock-in no provedor |
 
-**Escolha da dupla**: Helm para o empacotamento - além do ecossistema de charts prontos, é
-exatamente o que já usamos no laboratório prático (ver exemplo abaixo), o que mantém consistência
-entre o que foi estudado e o que está sendo recomendado aqui. Para provisionamento, a recomendação
+**Escolha da dupla**: Helm para o empacotamento, pelo templating e pelo ecossistema de charts
+prontos, que permitem um chart-modelo para todos os produtos. Para provisionamento, a recomendação
 não é uma escolha única: on-premises usa kubeadm/Kubespray, cloud usa Terraform + serviço
 gerenciado - o ambiente é que decide, não uma preferência da dupla.
 
@@ -344,8 +306,6 @@ estendida com CRDs, como as usadas pela Gateway API.
 **Referências**: [8]
 
 ## 4.6 Manutenibilidade
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Como trocar nós e versões sem improviso?
 > **Recomendação:** Versões suportadas, janelas com responsável e cordon/drain ou node pools.
 
@@ -365,7 +325,7 @@ rodar o comando na hora que der.
 
 **Escolha da dupla**: não é uma escolha única - o ambiente decide. On-premises usa rolling
 drain/imutáveis (`cordon` + `drain`, sem custo extra de infraestrutura, ao custo de ser mais lento
-e exigir janela) [27]. Em cloud, node pools gerenciados (troca quase instantânea de versão, ao custo de
+e exigir janela) [24]. Em cloud, node pools gerenciados (troca quase instantânea de versão, ao custo de
 manter dois pools por um tempo).
 
 **Vale para**: ambos (versões/janelas) / on-prem ou cloud (nós)
@@ -376,7 +336,7 @@ manter dois pools por um tempo).
 |---|---|
 | Atualizar é editar o `.env` e rodar o comando, sem calendário | Política de versões, janelas com responsável e troca de nós com `cordon`/`drain` ou node pools |
 
-**Referências**: [9], [27]
+**Referências**: [9], [24]
 
 ## 4.7 Tomada de Decisões — Dia 0
 
@@ -387,7 +347,7 @@ manter dois pools por um tempo).
 | Banco de dados | Operador no cluster (on-prem) + gerenciado (cloud) | Não é uma escolha única - o ambiente decide; em on-prem o controle total compensa a operação extra, em cloud a praticidade compensa o custo/dependência (ver 4.2) |
 | Driver de storage | Longhorn (on-prem) + disco gerenciado (cloud) | Mesma lógica do banco: controle e replicação on-prem, simplicidade em cloud (ver 4.2) |
 | Segredos | External Secrets Operator + cofre de segredos (Vault on-prem, cofre gerenciado em cloud) | Centraliza rotação e auditoria para todos os produtos da plataforma; o cluster nunca guarda a fonte da verdade do segredo (ver 4.4) |
-| Empacotamento | Helm | Ecossistema maduro de charts e consistência com o que já foi usado no laboratório prático da disciplina (ver 4.5) |
+| Empacotamento | Helm | Ecossistema maduro de charts; permite um chart-modelo para todos os produtos (ver 4.5) |
 | Provisionamento | kubeadm/Kubespray (on-prem) + Terraform/gerenciado (cloud) | Não é uma escolha única - o ambiente de cada produto decide qual caminho se aplica (ver 4.5) |
 | Estratégia de nós | Rolling drain/imutáveis (on-prem) + node pools gerenciados (cloud) | Não é uma escolha única - em on-prem evita custo extra de infra, em cloud evita o tempo de uma janela de manutenção (ver 4.6) |
 
@@ -396,8 +356,6 @@ manter dois pools por um tempo).
 # 5. Dia 1 — Instalação
 
 ## 5.1 Rede
-*(responsável: Pessoa A)*
-
 > **Pergunta:** O que precisa estar de pé para expor a aplicação com segurança?
 > **Recomendação:** Gateway, TLS automático e default-deny, liberando só os fluxos necessários.
 
@@ -405,7 +363,7 @@ manter dois pools por um tempo).
 aplicar NetworkPolicy `default-deny` por namespace e liberar só os fluxos necessários
 (frontend → backend → Postgres, além do DNS); manter backend e banco como ClusterIP. O trade-off é
 o trabalho de mapear os fluxos de cada produto. O acesso ao API Server fica restrito por firewall
-ou VPN, e o acesso ao etcd, somente autenticado [31].
+ou VPN, e o acesso ao etcd, somente autenticado [28].
 
 **Vale para**: ambos
 
@@ -419,11 +377,9 @@ estiverem liberadas.
 |---|---|
 | NGINX sem TLS na 8080; isolamento pelas duas redes Docker | Gateway com TLS do cert-manager; `default-deny` liberando só Gateway → frontend → backend → Postgres e o DNS |
 
-**Referências**: [1], [2], [31], [32]
+**Referências**: [1], [2], [28], [29]
 
 ## 5.2 Armazenamento
-*(responsável: Pessoa A)*
-
 > **Pergunta:** Onde o dado fica e como é protegido?
 > **Recomendação:** Em volume CSI, com backup fora do cluster, porque snapshot no mesmo local não basta.
 
@@ -444,18 +400,16 @@ CSI. Volumes efêmeros (`emptyDir`) servem apenas para dados descartáveis.
 |---|---|
 | Volume nomeado `pgdata`, sem snapshot nem cópia externa | StorageClass, PVC `ReadWriteOncePod`, VolumeSnapshotClass e Velero com cópia fora do cluster |
 
-**Referências**: [3], [4], [10], [22]
+**Referências**: [3], [4], [10], [22], [31]
 
 ## 5.3 Disponibilidade
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Como o cluster sabe que a aplicação está saudável e precisa crescer?
 > **Recomendação:** Probes, requests/limits, PDB e HPA.
 
 **Conceito**: réplicas >1; `requests/limits`; `startupProbe`, readiness e liveness, sem usar o
 mesmo endpoint para liveness e readiness; PDB e `topologySpreadConstraints` para sobreviver a
 `drain` e queda de zona; HPA para réplicas. Em cloud, o Cluster Autoscaler adiciona nós quando há
-Pods pendentes por falta de recursos [30]; em on-premises, a folga de capacidade é reservada antes.
+Pods pendentes por falta de recursos [27]; em on-premises, a folga de capacidade é reservada antes.
 
 **Opções e trade-offs**
 | Decisão | Opção | Prós | Contras |
@@ -478,11 +432,9 @@ estourar o de memória encerra o container, e a falta de memória no nó causa *
 |---|---|
 | 3 réplicas fixas do backend e um healthcheck | HPA de 2 a 6 réplicas, três probes, `requests/limits`, PDB e spread entre zonas |
 
-**Referências**: [5], [6], [15], [16], [30]
+**Referências**: [5], [6], [15], [16], [27]
 
 ## 5.4 Permissões
-*(responsável: Pessoa B)*
-
 > **Pergunta:** O que cada pessoa e cada Pod pode fazer?
 > **Recomendação:** Só o necessário: RBAC, ServiceAccount própria e regras de admissão.
 
@@ -493,7 +445,7 @@ dedicada por aplicação, Pod Security Standards e políticas de admissão
 | Decisão | Opção | Prós | Contras |
 |---|---|---|---|
 | Admissão | Kyverno/Gatekeeper | maduro, YAML/Rego | webhook externo, mais latência |
-| Admissão | ValidatingAdmissionPolicy/MutatingAdmissionPolicy nativas (CEL) | sem webhook, mais rápido | CEL menos familiar; conferir estágio de maturidade exato na doc da versão usada [11] |
+| Admissão | ValidatingAdmissionPolicy/MutatingAdmissionPolicy nativas (CEL) | sem webhook, mais rápido | CEL menos familiar; estável desde a versão 1.30 (Validating) e 1.36 (Mutating) [11] |
 
 **Escolha da dupla**: políticas nativas (ValidatingAdmissionPolicy/MutatingAdmissionPolicy via
 CEL) como padrão - elimina o webhook externo e a latência que ele adiciona a cada criação de
@@ -504,8 +456,9 @@ complexa do que CEL expressa com conforto, ou que já tenham esse webhook maduro
 
 Pessoas autenticam por OIDC; certificados x509 ficam para os componentes e para acesso de
 emergência. O token da ServiceAccount é desativado quando a aplicação não usa a API. O acesso ao
-kubelet exige autenticação e autorização, e a configuração é validada com o CIS Benchmark ou o
-kube-hunter [20].
+kubelet exige autenticação e autorização, e a configuração é validada com o CIS Benchmark [20].
+Exemplo no Guess Game: uma política de admissão proíbe contêiner privilegiado e exige probes no
+namespace `guess-game`.
 
 **Guess Game — antes e depois**
 
@@ -516,8 +469,6 @@ kube-hunter [20].
 **Referências**: [7], [11], [18]
 
 ## 5.5 Implantação
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Como uma versão chega ao cluster?
 > **Recomendação:** Pelo Git: a CI publica a imagem e o Argo CD sincroniza.
 
@@ -550,8 +501,6 @@ a partir de um registry privado.
 **Referências**: [8], [12], [23]
 
 ## 5.6 Manutenibilidade
-*(responsável: Pessoa A)*
-
 > **Pergunta:** Como saber se está tudo bem e quem consome o quê?
 > **Recomendação:** Métricas, logs, alertas e quotas desde o primeiro deploy.
 
@@ -568,7 +517,7 @@ e calibrar os limites de cada produto.
 |---|---|
 | Apenas healthcheck e logs dos containers | Métricas, logs e alertas; ResourceQuota e LimitRange no namespace |
 
-**Referências**: [28], [29]
+**Referências**: [25], [26]
 
 ## 5.7 Tomada de Decisões — Dia 1
 
@@ -583,8 +532,6 @@ e calibrar os limites de cada produto.
 # 6. Dia 2 — Manutenção
 
 ## 6.1 Rede
-*(responsável: Pessoa A)*
-
 > **Pergunta:** Como perceber falhas de rede antes do usuário?
 > **Recomendação:** Alertas de DNS e certificados e revisão das NetworkPolicies.
 
@@ -604,8 +551,6 @@ Gateway API como mecanismo de canary (ver 6.6)
 **Referências**: [1], [2]
 
 ## 6.2 Armazenamento
-*(responsável: Pessoa A)*
-
 > **Pergunta:** O backup realmente restaura?
 > **Recomendação:** Só se for testado: restore ensaiado antes de qualquer upgrade.
 
@@ -622,11 +567,9 @@ o RPO/RTO.
 |---|---|
 | A troca do Postgres 16 → 16.4 preservou os dados, mas não há backup nem restore testado | Restore ensaiado antes de qualquer upgrade; capacidade do PVC monitorada |
 
-**Referências**: [3], [4], [10], [22]
+**Referências**: [3], [4], [10], [22], [31], [32]
 
 ## 6.3 Disponibilidade
-*(responsável: Pessoa B)*
-
 > **Pergunta:** A alta disponibilidade funciona de verdade?
 > **Recomendação:** Provando com testes de falha e acompanhando erro e latência.
 
@@ -645,8 +588,6 @@ no sintoma que o usuário sente (erro, latência), não só em uso de recurso
 **Referências**: [5]
 
 ## 6.4 Permissões
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Os acessos e segredos de hoje ainda fazem sentido?
 > **Recomendação:** Auditoria de RBAC, rotação de segredos e imagens escaneadas.
 
@@ -669,8 +610,6 @@ Certificados do cluster expiram e precisam de rotina de renovação.
 **Referências**: [7], [20], [21]
 
 ## 6.5 Implantação
-*(responsável: Pessoa B)*
-
 > **Pergunta:** Como promover e desfazer uma mudança?
 > **Recomendação:** Promoção por pull request e rollback com git revert.
 
@@ -692,9 +631,7 @@ para o Git continuar sendo a fonte da verdade.
 
 **Referências**: [8], [12]
 
-## 6.6 Manutenibilidade — o plano de atualização (seção mais forte do documento)
-*(responsável: Pessoa A)*
-
+## 6.6 Manutenibilidade — o plano de atualização
 > **Pergunta:** Como atualizar sem derrubar o serviço?
 > **Recomendação:** Por camadas, uma versão por vez, com rolling update e rollback definido.
 
@@ -708,7 +645,19 @@ para o Git continuar sendo a fonte da verdade.
 | Dados | perda/corrupção irreversível |
 
 **Sequência**: preparar → proteger (backup) → testar fora de produção → control plane → workers
-(cordon/drain [27]) → addons → validar → registrar. Regra de version skew: uma versão menor por vez [9].
+(cordon/drain [24]) → addons → validar → registrar. Regra de version skew: uma versão menor por vez [9].
+
+**Rollback por camada**
+
+| Camada | Como voltar |
+|---|---|
+| Aplicações | `kubectl rollout undo` ou `git revert` |
+| Addons | voltar à versão anterior do chart, testada antes |
+| Cluster | normalmente não volta: backup do etcd e recriação a partir do código |
+| Dados | não voltam: o restore precisa ter sido testado antes do upgrade |
+
+**Padronização**: chart-modelo que cada produto personaliza, probes, labels e políticas exigidas na
+admissão, calendário de upgrade comunicado, ambiente de teste e um responsável por produto e componente.
 
 **Opções e trade-offs - Estratégia de deploy (★ a decisão principal do trabalho)**
 
@@ -731,7 +680,7 @@ dobrado.
 |---|---|
 | Componentes atualizados um a um no `.env`; o backend precisou de `restart` após o banco | Upgrade em 4 camadas, rolling update por padrão e canary nos produtos críticos |
 
-**Referências**: [1], [2], [9], [27]
+**Referências**: [1], [2], [9], [24], [30], [32]
 
 ## 6.7 Tomada de Decisões — Dia 2
 
@@ -784,113 +733,107 @@ na hora em que mais importa, que é precisar mudar alguma coisa.
 
 # 9. Referências
 
-_(numerar conforme forem usando no texto acima; lista de partida com base na Biblioteca_Referencias.md -
-conferir cada uma antes de citar, ver aquele arquivo para notas de verificação)_
-
 ```
 [1] THE KUBERNETES AUTHORS. Network Policies. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [2] THE KUBERNETES AUTHORS. Gateway API. gateway-api.sigs.k8s.io.
     Disponível em: https://gateway-api.sigs.k8s.io/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [3] THE KUBERNETES AUTHORS. Persistent Volumes. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [4] THE KUBERNETES AUTHORS. Storage Classes. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/storage/storage-classes/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [5] THE KUBERNETES AUTHORS. Pod Disruption Budgets. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/tasks/run-application/configure-pdb/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [6] THE KUBERNETES AUTHORS. Vertical Pod Autoscaling. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [7] THE KUBERNETES AUTHORS. RBAC Good Practices. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/security/rbac-good-practices/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [8] HELM AUTHORS. Helm Documentation.
     Disponível em: https://helm.sh/docs/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [9] THE KUBERNETES AUTHORS. Version Skew Policy. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/releases/version-skew-policy/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [10] THE KUBERNETES AUTHORS. Change the Access Mode of a PersistentVolume to ReadWriteOncePod.
     Disponível em: https://kubernetes.io/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [11] THE KUBERNETES AUTHORS. Explore Validating and Mutating Admission Policies.
     Disponível em: https://kubernetes.io/docs/tutorials/cluster-management/admission-policies/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [12] ARGOPROJ. Argo CD Documentation.
     Disponível em: https://argo-cd.readthedocs.io/en/stable/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [13] THE KUBERNETES AUTHORS. ConfigMap. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/configuration/configmap/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [14] THE KUBERNETES AUTHORS. Taints and Tolerations. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [15] THE KUBERNETES AUTHORS. Pod Topology Spread Constraints. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [16] THE KUBERNETES AUTHORS. Horizontal Pod Autoscaling. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [17] THE KUBERNETES AUTHORS. Options for Highly Available Topology. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/ha-topology/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [18] THE KUBERNETES AUTHORS. Pod Security Standards. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/security/pod-security-standards/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [19] THE KUBERNETES AUTHORS. Good practices for Kubernetes Secrets. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/security/secrets-good-practices/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [20] CENTER FOR INTERNET SECURITY. CIS Kubernetes Benchmark.
     Disponível em: https://www.cisecurity.org/benchmark/kubernetes
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [21] NATIONAL SECURITY AGENCY; CYBERSECURITY AND INFRASTRUCTURE SECURITY AGENCY. Kubernetes
     Hardening Guidance v1.2, ago/2022.
     Disponível em: https://media.defense.gov/2022/Aug/29/2003066362/1/1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF
-    Acesso em: dd/mm/2026. (abrir num navegador comum - bloqueia acesso automatizado)
 [22] VMWARE TANZU / VELERO AUTHORS. Velero Documentation.
     Disponível em: https://velero.io/docs/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
 [23] THE FLUX PROJECT. Flux Documentation.
     Disponível em: https://fluxcd.io/flux/
-    Acesso em: dd/mm/2026.
-[24] AMAZON WEB SERVICES. EKS Best Practices Guide.
-    Disponível em: https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html
-    Acesso em: dd/mm/2026.
-[25] BEYER, B.; JONES, C.; PETOFF, J.; MURPHY, N. R. Site Reliability Engineering. Google /
-    O'Reilly Media, 2016.
-    Disponível em: https://sre.google/sre-book/preface/
-    Acesso em: dd/mm/2026.
-[26] BURNS, B.; BEDA, J.; HIGHTOWER, K.; EVENSON, L. Kubernetes: Up and Running. O'Reilly
-    Media (citar edição e ano da cópia consultada pela dupla).
-[27] THE KUBERNETES AUTHORS. Safely Drain a Node. Kubernetes Documentation.
+    Acesso em: 23/12/2026.
+[24] THE KUBERNETES AUTHORS. Safely Drain a Node. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
-    Acesso em: dd/mm/2026.
-[28] THE KUBERNETES AUTHORS. Resource Quotas. Kubernetes Documentation.
+    Acesso em: 23/12/2026.
+[25] THE KUBERNETES AUTHORS. Resource Quotas. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/policy/resource-quotas/
-    Acesso em: dd/mm/2026.
-[29] THE KUBERNETES AUTHORS. Limit Ranges. Kubernetes Documentation.
+    Acesso em: 23/12/2026.
+[26] THE KUBERNETES AUTHORS. Limit Ranges. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/policy/limit-range/
-    Acesso em: dd/mm/2026.
-[30] THE KUBERNETES AUTHORS. Node Autoscaling. Kubernetes Documentation.
+    Acesso em: 23/12/2026.
+[27] THE KUBERNETES AUTHORS. Node Autoscaling. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/
-    Acesso em: dd/mm/2026.
-[31] THE KUBERNETES AUTHORS. Securing a Cluster. Kubernetes Documentation.
+    Acesso em: 23/12/2026.
+[28] THE KUBERNETES AUTHORS. Securing a Cluster. Kubernetes Documentation.
     Disponível em: https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/
-    Acesso em: dd/mm/2026.
-[32] F5 NGINX. NGINX Gateway Fabric Documentation.
+    Acesso em: 23/12/2026.
+[29] F5 NGINX. NGINX Gateway Fabric Documentation.
     Disponível em: https://docs.nginx.com/nginx-gateway-fabric/
-    Acesso em: dd/mm/2026.
+    Acesso em: 23/12/2026.
+[30] THE KUBERNETES AUTHORS. Deployments. Kubernetes Documentation.
+    Disponível em: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+    Acesso em: 23/12/2026.
+[31] THE KUBERNETES AUTHORS. Volume Snapshots. Kubernetes Documentation.
+    Disponível em: https://kubernetes.io/docs/concepts/storage/volume-snapshots/
+    Acesso em: 23/12/2026.
+[32] THE KUBERNETES AUTHORS. Operating etcd clusters for Kubernetes. Kubernetes Documentation.
+    Disponível em: https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/
+    Acesso em: 23/12/2026.
 ```
 
 ---
 
 # 10. Organograma Final
 
-_(inserir aqui a versão final/completa do organograma "Dia 0,1,2: obrigatório vs. escolha" -
-artefato já publicado em: https://claude.ai/artifact/RmJGEGmEyPZZFWH4cQ6DFK - exportar como
-imagem e colar nesta página, ou pedir pra gerar uma versão estática pro PDF)_
+![Organograma dos Dias 0, 1 e 2: o que é obrigatório e onde há escolha](img/organograma.png)
