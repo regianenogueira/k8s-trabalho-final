@@ -3,7 +3,7 @@
 **Boas Práticas de Kubernetes para Ambientes Multi-Produto: Design, Instalação e Manutenção (Dia 0, 1 e 2)**
 
 Disciplina: K8s - Unidade II
-Integrantes: Regiane Lopes, Mateus Silva
+Integrantes: Regiane Lopes (RA 1691420), Mateus Silva (RA 522780)
 Data: 23/12/2026
 
 **Vídeo da apresentação (15 min):** <https://1drv.ms/v/c/9a29b52b51679c35/IQCsjoBtMhD3Tb01JVOwMOifAfscM7Xkf0Bi1Hhm9Mhl5F0?e=1fkgil>
